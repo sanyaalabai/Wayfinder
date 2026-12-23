@@ -9,7 +9,9 @@
       "count": 1,
       "id": "wayfinder:signal_array"
     },
-    "title": "Personal VPN",
+    "title": {
+      "translate": "advancement.wayfinder.personal_vpn.title"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

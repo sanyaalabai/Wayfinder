@@ -76,6 +76,14 @@ public class SignalscopeHelper {
         }
     }
 
+    public static float getMaxAngle(float gain) {
+        return 50+(gain-35)*7;
+    }
+
+    public static float getMaxDistance(boolean twisted, float gain) {
+        return 1000.f*(1.f+(gain-30)/10.f);
+    }
+
     public static void positionLeftArm(ModelPart head, LivingEntity entity, ModelPart leftArm){
         if (entity.getActiveItem().getItem() instanceof SignalscopeItem){
             leftArm.pitch = (float) (MathHelper.clamp(head.pitch - 1.9198622F - (entity.isInSneakingPose() ? 0.2617994F : 0.0F), -2.4F, 3.3F) - Math.toRadians(-30F));

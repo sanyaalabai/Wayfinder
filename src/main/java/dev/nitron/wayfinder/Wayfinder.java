@@ -1,6 +1,5 @@
 package dev.nitron.wayfinder;
 
-import com.nitron.nitrogen.Nitrogen;
 import dev.nitron.wayfinder.item.component.SignalscopeComponent;
 import dev.nitron.wayfinder.item.tooltip.SignalscopeTooltipComponent;
 import dev.nitron.wayfinder.item.tooltip.SignalscopeTooltipData;
@@ -37,7 +36,7 @@ public class Wayfinder implements ModInitializer {
 		WayfinderSounds.init();
 		WayfinderDataComponents.init();
 
-		Nitrogen.registerNitronMod(MOD_ID);
+		//Nitrogen.registerNitronMod(MOD_ID);
 
 		PayloadTypeRegistry.playC2S().register(SignalArrayC2SPayload.ID, SignalArrayC2SPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SignalArrayC2SPayload.ID, new SignalArrayC2SPayload.Receiver());

@@ -1,0 +1,48 @@
+{
+  "item.wayfinder.signalscope": "Сигналоскоп",
+  "item.wayfinder.concave_lens": "Вогнутая линза",
+  "item.wayfinder.vantage_lens": "Линза отстранения",
+  "item.wayfinder.privacy_lens": "Линза приватности",
+  "item.wayfinder.twisted_lens": "Искажённая линза",
+  "item.wayfinder.wayfinders_compass": "Путеводный компас",
+
+  "block.wayfinder.signal_array": "Сигнальная антенна",
+  "block.wayfinder.signal_beacon": "Сигнальный маячок",
+
+  "sounds.wayfinder.signalscope": "Сигналоскоп сканирует",
+  "sounds.wayfinder.take_lens": "Линза удалена",
+  "sounds.wayfinder.place_lens": "Линза вставлена",
+  "sounds.wayfinder.compass_open": "Компас открылся",
+  "sounds.wayfinder.compass_close": "Компас закрылся",
+
+  "advancement.wayfinder.a_plus_hearing.title": "Слух на пять с плюсом",
+  "advancement.wayfinder.a_plus_hearing": "Используйте сигналоскоп",
+  "advancement.wayfinder.personal_vpn.title": "Винни-пух",
+  "advancement.wayfinder.personal_vpn": "Создайте приватную сеть",
+  "advancement.wayfinder.let_the_choir_sing.title": "Символичный хор",
+  "advancement.wayfinder.let_the_choir_sing": "Послушайте сразу все 7 видов сигналов",
+  "advancement.wayfinder.a_compass_that_only_points_north.title": "Истинный север",
+  "advancement.wayfinder.a_compass_that_only_points_north": "Создайте и откройте путеводный компас",
+
+  "tooltip.wayfinder.privacy_lens.0": "Скрывает сигналы, которое не",
+  "tooltip.wayfinder.privacy_lens.1": "принадлежат вам",
+  "tooltip.wayfinder.vantage_lens.0": "Показывает только чужие",
+  "tooltip.wayfinder.vantage_lens.1": "сигналы",
+  "tooltip.wayfinder.twisted_lens.0": "Показывает сигналы, что издают",
+  "tooltip.wayfinder.twisted_lens.1": "странный звук...",
+  "tooltip.wayfinder.concave_lens.0": "Увеличивает радиус сигналоскопа",
+  "tooltip.wayfinder.concave_lens.1": "в 3 раза",
+  "tooltip.wayfinder.tip": "Зажмите [%s] для деталей.",
+  "tooltip.wayfinder.signalscope.0": "Может быть использован для",
+  "tooltip.wayfinder.signalscope.1": "поиска излучателей сигнала,",
+  "tooltip.wayfinder.signalscope.2": "таки как %s.",
+  "tooltip.wayfinder.signalscope.3": "Для изменения фокусного расстояния",
+  "tooltip.wayfinder.signalscope.4": "удерживайте [%s] и крутите колёсо мыши",
+  "tooltip.wayfinder.signalscope.5": "Для изменения определяемой частоты",
+  "tooltip.wayfinder.signalscope.6": "удерживайте [%s] и крутите колёсо мыши",
+
+  "text.wayfinder.private_network": "Нельзя редактировать приватную сеть!",
+  "text.wayfindef.hz": "%s гц",
+  "text.wayfindef.mm": "%s мм",
+  "text.wayfinder.unknown": "⬛⬛⬛"
+}

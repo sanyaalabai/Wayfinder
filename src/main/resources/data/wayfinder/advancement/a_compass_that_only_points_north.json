@@ -9,7 +9,9 @@
       "count": 1,
       "id": "wayfinder:wayfinders_compass"
     },
-    "title": "True North",
+    "title": {
+      "translate": "advancement.wayfinder.a_compass_that_only_points_north.title"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": true,

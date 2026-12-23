@@ -5,7 +5,6 @@
   "item.wayfinder.privacy_lens": "Privacy Lens",
   "item.wayfinder.twisted_lens": "Twisted Lens",
   "item.wayfinder.wayfinders_compass": "Wayfinder's Compass",
-  "item.wayfinder.lifeform_analyzer": "Lifeform Analyzer",
 
   "block.wayfinder.signal_array": "Signal Array",
   "block.wayfinder.signal_beacon": "Signal Beacon",
@@ -16,8 +15,34 @@
   "sounds.wayfinder.compass_open": "Compass opens",
   "sounds.wayfinder.compass_close": "Compass closes",
 
+  "advancement.wayfinder.a_plus_hearing.title": "A+ Hearing",
   "advancement.wayfinder.a_plus_hearing": "Use a Signalscope",
+  "advancement.wayfinder.personal_vpn.title": "Personal VPN",
   "advancement.wayfinder.personal_vpn": "Create a private Signal Network",
-  "advancement.wayfinder.let_the_choir_sing": "Listen to all 4 different Signal types at the same time",
-  "advancement.wayfinder.a_compass_that_only_points_north": "Craft and flick up a Wayfinder's Compass"
+  "advancement.wayfinder.let_the_choir_sing.title": "Let The Choir Sing",
+  "advancement.wayfinder.let_the_choir_sing": "Listen to all 7 different Signal types at the same time",
+  "advancement.wayfinder.a_compass_that_only_points_north.title": "True North",
+  "advancement.wayfinder.a_compass_that_only_points_north": "Craft and flick up a Wayfinder's Compass",
+
+  "tooltip.wayfinder.privacy_lens.0": "Hides every Signal that does",
+  "tooltip.wayfinder.privacy_lens.1": "not belong to you",
+  "tooltip.wayfinder.vantage_lens.0": "Only shows Signals that do",
+  "tooltip.wayfinder.vantage_lens.1": "not belong to you",
+  "tooltip.wayfinder.twisted_lens.0": "Shows only signals that",
+  "tooltip.wayfinder.twisted_lens.1": "have a strange sound...",
+  "tooltip.wayfinder.concave_lens.0": "Increases the range of the",
+  "tooltip.wayfinder.concave_lens.1": "Signalscope to be 3x as long",
+  "tooltip.wayfinder.tip": "Hold down [%s] for details.",
+  "tooltip.wayfinder.signalscope.0": "Can be used to track down",
+  "tooltip.wayfinder.signalscope.1": "signal placed by other players,",
+  "tooltip.wayfinder.signalscope.2": "using a %s.",
+  "tooltip.wayfinder.signalscope.3": "To change focus distance",
+  "tooltip.wayfinder.signalscope.4": "hold down [%s] and scroll wheel",
+  "tooltip.wayfinder.signalscope.5": "To change detection frequency",
+  "tooltip.wayfinder.signalscope.6": "hold down [%s] and scroll wheel",
+
+  "text.wayfinder.private_network": "You cannot edit a private network!",
+  "text.wayfindef.hz": "%s hz",
+  "text.wayfindef.mm": "%s mm",
+  "text.wayfinder.unknown": "⬛⬛⬛"
 }

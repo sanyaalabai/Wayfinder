@@ -37,7 +37,7 @@ public class SignalscopeItem extends Item implements ColorableItem {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         user.playSound(SoundEvents.ITEM_SPYGLASS_USE, 1.0F, 1.0F);
         Wayfinder.grantAdvancement(user, Identifier.of(Wayfinder.MOD_ID, "a_plus_hearing"), "incode");
-        user.playSound(WayfinderSounds.SIGNALSCOPE, 0.5F, 0.9F + (world.getRandom().nextFloat() * 0.2F));
+        user.playSound(WayfinderSounds.SIGNALSCOPE_USE, 0.5F, 0.9F + (world.getRandom().nextFloat() * 0.2F));
         user.incrementStat(Stats.USED.getOrCreateStat(this));
         return ItemUsage.consumeHeldItem(world, user, hand);
     }
@@ -46,17 +46,17 @@ public class SignalscopeItem extends Item implements ColorableItem {
     public boolean onClicked(ItemStack stack, ItemStack otherStack, Slot slot, ClickType clickType, PlayerEntity player, StackReference cursorStackReference) {
         SignalscopeComponent component = stack.get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
         if (clickType == ClickType.RIGHT) {
-            if (component.item().isEmpty() && otherStack.getItem() instanceof LensItem){
+            if (component.lens().isEmpty() && otherStack.getItem() instanceof LensItem) {
                 ItemStack inserted = otherStack.copyWithCount(1);
                 player.playSoundToPlayer(WayfinderSounds.PLACE_LENS, SoundCategory.PLAYERS, 1.0F, 1.0F);
-                stack.set(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE, new SignalscopeComponent(inserted));
+                stack.set(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE, new SignalscopeComponent(inserted, component.gain(), component.frequency()));
                 otherStack.decrement(1);
                 return true;
             }
-            if (!component.item().isEmpty() && cursorStackReference.get().isEmpty()) {
-                cursorStackReference.set(component.item().copy());
+            if (!component.lens().isEmpty() && cursorStackReference.get().isEmpty()) {
+                cursorStackReference.set(component.lens().copy());
                 player.playSoundToPlayer(WayfinderSounds.TAKE_LENS, SoundCategory.PLAYERS, 1.0F, 1.0F);
-                stack.set(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE, new SignalscopeComponent(ItemStack.EMPTY));
+                stack.set(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE, new SignalscopeComponent(ItemStack.EMPTY, component.gain(), component.frequency()));
                 return true;
             }
         }
@@ -101,13 +101,20 @@ public class SignalscopeItem extends Item implements ColorableItem {
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         if (Screen.hasShiftDown()){
-            tooltip.add(Text.literal("Hold down [").append(Text.literal("Shift").withColor(0xf7db70)).append("] for details.").formatted(Formatting.DARK_GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.tip",Text.literal("Shift").withColor(0xf7db70)).formatted(Formatting.DARK_GRAY));
             tooltip.add(Text.literal(" "));
-            tooltip.add(Text.literal("Can be used to track down ").formatted(Formatting.GRAY));
-            tooltip.add(Text.literal("signal placed by other players, ").formatted(Formatting.GRAY));
-            tooltip.add(Text.literal("using a ").append(Text.literal("Signal Array").formatted(Formatting.BOLD).withColor(0xf7db70)).append(Text.literal(".")).formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.0").formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.1").formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.2",
+                    Text.translatable("block.wayfinder.signal_array").formatted(Formatting.BOLD).withColor(0xf7db70)).formatted(Formatting.GRAY));
+            tooltip.add(Text.literal(" "));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.3").formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.4",Text.literal("Control").withColor(0xf7db70)).formatted(Formatting.GRAY));
+            tooltip.add(Text.literal(" "));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.5").formatted(Formatting.GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.signalscope.6",Text.literal("Alt").withColor(0xf7db70)).formatted(Formatting.GRAY));
         } else {
-            tooltip.add(Text.literal("Hold down [").append(Text.literal("Shift").formatted(Formatting.GRAY)).append("] for details.").formatted(Formatting.DARK_GRAY));
+            tooltip.add(Text.translatable("tooltip.wayfinder.tip",Text.literal("Shift").formatted(Formatting.GRAY)).formatted(Formatting.DARK_GRAY));
         }
     }
 

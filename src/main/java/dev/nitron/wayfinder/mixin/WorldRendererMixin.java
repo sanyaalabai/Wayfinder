@@ -23,22 +23,25 @@ public abstract class WorldRendererMixin {
 
     @Unique
     SoundInstance alt_1;
-
     @Unique
     SoundInstance alt_2;
-
     @Unique
     SoundInstance alt_3;
-
     @Unique
     SoundInstance alt_4;
+    @Unique
+    SoundInstance alt_5;
+    @Unique
+    SoundInstance alt_6;
+    @Unique
+    SoundInstance alt_disstress;
 
 
     @Inject(method = "tick", at = @At("HEAD"))
     public void solitude$playSoundAmbiances(CallbackInfo ci) {
         ClientPlayerEntity player = this.client.player;
-        if (player != null && Signal0SoundInstance.shouldPlay(player) && (this.default_signal == null || !this.client.getSoundManager().isPlaying(this.default_signal))) {
-            this.default_signal = new Signal0SoundInstance(player);
+        if (player != null && DefaultSoundInstance.shouldPlay(player) && (this.default_signal == null || !this.client.getSoundManager().isPlaying(this.default_signal))) {
+            this.default_signal = new DefaultSoundInstance(player);
             this.client.getSoundManager().play(this.default_signal);
         }
 
@@ -60,6 +63,21 @@ public abstract class WorldRendererMixin {
         if (player != null && Signal4SoundInstance.shouldPlay(player) && (this.alt_4 == null || !this.client.getSoundManager().isPlaying(this.alt_4))) {
             this.alt_4 = new Signal4SoundInstance(player);
             this.client.getSoundManager().play(this.alt_4);
+        }
+
+        if (player != null && Signal5SoundInstance.shouldPlay(player) && (this.alt_5 == null || !this.client.getSoundManager().isPlaying(this.alt_5))) {
+            this.alt_5 = new Signal5SoundInstance(player);
+            this.client.getSoundManager().play(this.alt_5);
+        }
+
+        if (player != null && Signal6SoundInstance.shouldPlay(player) && (this.alt_6 == null || !this.client.getSoundManager().isPlaying(this.alt_6))) {
+            this.alt_6 = new Signal6SoundInstance(player);
+            this.client.getSoundManager().play(this.alt_6);
+        }
+
+        if (player != null && DistressSignalSoundInstance.shouldPlay(player) && (this.alt_disstress == null || !this.client.getSoundManager().isPlaying(this.alt_disstress))) {
+            this.alt_disstress = new DistressSignalSoundInstance(player);
+            this.client.getSoundManager().play(this.alt_disstress);
         }
     }
 }

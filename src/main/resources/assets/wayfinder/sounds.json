@@ -19,16 +19,46 @@
       "wayfinder:signals/alt_signal_3"
     ]
   },
+  "alt_signal_4": {
+    "sounds": [
+      "wayfinder:signals/alt_signal_4"
+    ]
+  },
+  "alt_signal_5": {
+    "sounds": [
+      "wayfinder:signals/alt_signal_5"
+    ]
+  },
+  "alt_signal_6": {
+    "sounds": [
+      "wayfinder:signals/alt_signal_6"
+    ]
+  },
   "distress": {
     "sounds": [
       "wayfinder:signals/distress"
     ]
   },
-  "signalscope": {
+  "signalscope.use": {
     "sounds": [
       "wayfinder:signalscope"
     ],
     "subtitle": "sounds.wayfinder.signalscope"
+  },
+  "signalscope.ambient": {
+    "sounds": [
+      "wayfinder:signalscope_ambient"
+    ]
+  },
+  "signalscope.decrease": {
+    "sounds": [
+      "wayfinder:signalscope_decrease"
+    ]
+  },
+  "signalscope.increase": {
+    "sounds": [
+      "wayfinder:signalscope_increase"
+    ]
   },
   "take_lens": {
     "sounds": [

@@ -71,7 +71,8 @@ public class SignalArrayBlock extends BlockWithEntity {
                         be.color,
                         be.type,
                         be.owner_uuid,
-                        world.isReceivingRedstonePower(pos)
+                        world.isReceivingRedstonePower(pos),
+                        3
                 ));
             }
         }
@@ -95,7 +96,7 @@ public class SignalArrayBlock extends BlockWithEntity {
                 .findFirst()
                 .orElse(null);
 
-        component.updateSignal(pos, signal.name, signal.color, signal.type, signal.ownerUUID, world.isReceivingRedstonePower(pos));
+        component.updateSignal(pos, signal.name, signal.color, signal.type, signal.ownerUUID, world.isReceivingRedstonePower(pos), signal.frequency);
 
         if (world.isReceivingRedstonePower(pos) && signal != null){
             PlayerEntity player = world.getPlayerByUuid(UUID.fromString(signal.ownerUUID));
@@ -114,13 +115,11 @@ public class SignalArrayBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient){
-            if (player instanceof ClientPlayerEntity player1){
-                if (state.get(POWERED) && !player.getUuidAsString().equals(world.getBlockEntity(pos, WayfinderBlocks.SIGNAL_ARRAY_BE).get().owner_uuid)){
-                    player.sendMessage(Text.literal("You cannot edit a private network!").formatted(Formatting.RED));
-                    return ActionResult.FAIL;
-                }
-                MinecraftClient.getInstance().setScreen(new SignalArrayScreen((SignalArrayBlockEntity) world.getBlockEntity(pos)));
+            if (state.get(POWERED) && !player.getUuidAsString().equals(world.getBlockEntity(pos, WayfinderBlocks.SIGNAL_ARRAY_BE).get().owner_uuid)){
+                player.sendMessage(Text.translatable("text.wayfinder.private_network").formatted(Formatting.RED));
+                return ActionResult.FAIL;
             }
+            MinecraftClient.getInstance().setScreen(new SignalArrayScreen((SignalArrayBlockEntity) world.getBlockEntity(pos)));
         }
         return ActionResult.SUCCESS;
     }

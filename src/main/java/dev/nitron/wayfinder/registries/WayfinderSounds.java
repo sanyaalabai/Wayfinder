@@ -13,8 +13,14 @@ public class WayfinderSounds {
     public static final SoundEvent ALT_SIGNAL_1 = registerSound("alt_signal_1");
     public static final SoundEvent ALT_SIGNAL_2 = registerSound("alt_signal_2");
     public static final SoundEvent ALT_SIGNAL_3 = registerSound("alt_signal_3");
+    public static final SoundEvent ALT_SIGNAL_4 = registerSound("alt_signal_4");
+    public static final SoundEvent ALT_SIGNAL_5 = registerSound("alt_signal_6");
+    public static final SoundEvent ALT_SIGNAL_6 = registerSound("alt_signal_6");
     public static final SoundEvent DISTRESS = registerSound("distress");
-    public static final SoundEvent SIGNALSCOPE = registerSound("signalscope");
+    public static final SoundEvent SIGNALSCOPE_USE = registerSound("signalscope.use");
+    public static final SoundEvent SIGNALSCOPE_AMBIENT = registerSound("signalscope.ambient");
+    public static final SoundEvent SIGNALSCOPE_INCREASE = registerSound("signalscope.increase");
+    public static final SoundEvent SIGNALSCOPE_DECREASE = registerSound("signalscope.decrease");
     public static final SoundEvent TAKE_LENS = registerSound("take_lens");
     public static final SoundEvent PLACE_LENS = registerSound("place_lens");
     public static final SoundEvent COMPASS_OPEN = registerSound("compass_open");

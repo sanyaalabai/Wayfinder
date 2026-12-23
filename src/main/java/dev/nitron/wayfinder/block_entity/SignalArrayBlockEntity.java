@@ -19,6 +19,7 @@ public class SignalArrayBlockEntity extends BlockEntity {
     public String name;
     public Vec3i color;
     public int type;
+    public int frequency;
     public String owner_uuid;
 
     public SignalArrayBlockEntity(BlockPos pos, BlockState state) {
@@ -26,6 +27,7 @@ public class SignalArrayBlockEntity extends BlockEntity {
         this.name = "Signal";
         this.color = new Vec3i(76, 255, 135);
         this.type = 0;
+        this.frequency = 3;
     }
 
     public void setUuid(String uuid){
@@ -36,10 +38,11 @@ public class SignalArrayBlockEntity extends BlockEntity {
         }
     }
 
-    public void update(String name, Vec3i color, int type){
+    public void update(String name, Vec3i color, int type, int frequency){
         this.name = name;
         this.color = color;
         this.type = type;
+        this.frequency = frequency;
         if (this.world != null) {
             this.markDirty();
             this.world.updateListeners(this.pos, this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
@@ -55,6 +58,7 @@ public class SignalArrayBlockEntity extends BlockEntity {
         nbt.putInt("green", this.color.getY());
         nbt.putInt("blue", this.color.getZ());
         nbt.putInt("type", this.type);
+        nbt.putInt("frequency", this.frequency);
     }
 
     @Override
@@ -64,6 +68,7 @@ public class SignalArrayBlockEntity extends BlockEntity {
         this.owner_uuid = nbt.getString("owner_uuid");
         this.color = new Vec3i(nbt.getInt("red"), nbt.getInt("green"), nbt.getInt("blue"));
         this.type = nbt.getInt("type");
+        this.frequency = nbt.getInt("frequency");
     }
 
     @Override

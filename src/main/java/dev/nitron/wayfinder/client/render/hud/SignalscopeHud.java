@@ -2,8 +2,6 @@ package dev.nitron.wayfinder.client.render.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.nitron.wayfinder.Wayfinder;
-import dev.nitron.wayfinder.block.SignalArrayBlock;
-import dev.nitron.wayfinder.block_entity.SignalArrayBlockEntity;
 import dev.nitron.wayfinder.cca.WayfinderWorldComponent;
 import dev.nitron.wayfinder.item.SignalscopeItem;
 import dev.nitron.wayfinder.registries.WayfinderComponents;
@@ -12,8 +10,6 @@ import dev.nitron.wayfinder.registries.WayfinderItems;
 import dev.nitron.wayfinder.util.SignalscopeHelper;
 import dev.nitron.wayfinder.util.ZoomHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
@@ -23,6 +19,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
+
+import java.util.Objects;
 
 public class SignalscopeHud implements HudRenderCallback {
     @Override
@@ -35,7 +33,6 @@ public class SignalscopeHud implements HudRenderCallback {
         drawContext.drawTexture(Identifier.of(Wayfinder.MOD_ID, "textures/gui/vignette.png"), 0, 0, 0, 0, drawContext.getScaledWindowWidth(), drawContext.getScaledWindowHeight(), drawContext.getScaledWindowWidth(), drawContext.getScaledWindowHeight());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
-
 
         if (client.player == null || client.world == null) return;
 
@@ -54,18 +51,34 @@ public class SignalscopeHud implements HudRenderCallback {
         RenderSystem.enableBlend();
 
         WayfinderWorldComponent comp = WayfinderComponents.WAYFINDER_W.get(client.world);
-        boolean concave = client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE).item().isOf(WayfinderItems.CONCAVE_LENS);
-        boolean privacy = client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE).item().isOf(WayfinderItems.PRIVACY_LENS);
-        boolean vantage = client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE).item().isOf(WayfinderItems.VANTAGE_LENS);
-        boolean twisted = client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE).item().isOf(WayfinderItems.TWISTED_LENS);
-        BlockPos lookedAtSignal = SignalscopeHelper.getLookedAtSignal(client.player, comp.getSignalPositions(), 15.65F, concave ? 3000F : twisted ? 500F : 1000F, privacy, vantage, twisted);
+        var finderComp=client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
+        int gainDelta=(int)finderComp.gain()-35;
+        boolean concave = finderComp.lens().isOf(WayfinderItems.CONCAVE_LENS);
+        boolean privacy = finderComp.lens().isOf(WayfinderItems.PRIVACY_LENS);
+        boolean vantage = finderComp.lens().isOf(WayfinderItems.VANTAGE_LENS);
+        boolean twisted = finderComp.lens().isOf(WayfinderItems.TWISTED_LENS);
+        BlockPos lookedAtSignal = SignalscopeHelper.getLookedAtSignal(client.player, comp.getSignalPositions(), SignalscopeHelper.getMaxAngle(finderComp.gain())/3,
+                SignalscopeHelper.getMaxDistance(twisted, finderComp.gain()), privacy, vantage, twisted);
 
         WayfinderWorldComponent.SignalData signal = comp.getSignalPositions().stream()
-                .filter(signalData -> signalData.pos.equals(lookedAtSignal))
+                .filter(signalData -> signalData.pos.equals(lookedAtSignal) && (signalData.frequency==finderComp.frequency()
+                        && !Objects.equals(signalData.ownerUUID, "beacon")))
                 .findFirst()
                 .orElse(null);
 
+        drawContext.drawText(
+                client.textRenderer, Text.translatable("text.wayfindef.hz",
+                        twisted?Text.translatable("text.wayfinder.unknown"):finderComp.frequency()),
+                drawContext.getScaledWindowWidth() / 2 - 45,
+                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+        drawContext.drawText(
+                client.textRenderer, Text.translatable("text.wayfindef.mm",finderComp.gain()),
+                drawContext.getScaledWindowWidth() / 2 + 5,
+                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+
         for (WayfinderWorldComponent.SignalData signals : comp.getSignalPositions()) {
+            if (finderComp.frequency()!=signals.frequency
+                    && !Objects.equals(signals.ownerUUID, "beacon")) continue;
             BlockPos signalPos = signals.pos;
 
             if (signals.isPowered && !client.player.getUuidAsString().equals(signals.ownerUUID)) continue;
@@ -78,7 +91,7 @@ public class SignalscopeHud implements HudRenderCallback {
             float factor = (float) (1.0 - SignalscopeHelper.getLookFactor(
                     client.player,
                     signalPos,
-                    75F,
+                    SignalscopeHelper.getMaxAngle(finderComp.gain()),
                     renderTickCounter.getTickDelta(false)
             ));
 
@@ -132,20 +145,23 @@ public class SignalscopeHud implements HudRenderCallback {
                 targetRightTexture = rightTexture1;
             }
 
+            int sizeModX=gainDelta*2;
+            int sizeModY=(int)(gainDelta*3.5f);
+
             drawContext.drawTexture(
                     targetLeftTexture,
-                    x - 29 - maxDistance, y - 29,
+                    x - 29 - maxDistance - sizeModX, y - 29 - sizeModX,
                     0, 0,
-                    29, 58,
-                    29, 58
+                    29+sizeModX, 58+sizeModY,
+                    29+sizeModX, 58+sizeModY
             );
 
             drawContext.drawTexture(
                     targetRightTexture,
-                    x + maxDistance, y - 29,
+                    x + maxDistance + gainDelta, y - 29 - sizeModX,
                     0, 0,
-                    29, 58,
-                    29, 58
+                    29+sizeModX, 58+sizeModY,
+                    29+sizeModX, 58+sizeModY
             );
         }
 
@@ -188,7 +204,7 @@ public class SignalscopeHud implements HudRenderCallback {
             a = Math.clamp(a, 0, 255);
             color = (a << 24) | (r << 16) | (g << 8) | b;
 
-            if (distance < (concave ? 2998 : twisted ? 498 : 998)){
+            if (distance < SignalscopeHelper.getMaxDistance(twisted,finderComp.gain())-2){
                 drawContext.drawText(
                         client.textRenderer,
                         text,

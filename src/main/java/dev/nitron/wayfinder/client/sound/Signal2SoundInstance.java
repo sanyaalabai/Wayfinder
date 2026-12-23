@@ -22,7 +22,7 @@ public class Signal2SoundInstance extends MovingSoundInstance {
     }
 
     public static boolean shouldPlay(ClientPlayerEntity player){
-        return player.getWorld() != null && WayfinderComponents.WAYFINDER.get(player).getSIgnalscopeVol(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false)) > 0;
+        return player.getWorld() != null && WayfinderComponents.WAYFINDER.get(player).getSignalscopeVol(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false)) > 0;
     }
 
     @Override
@@ -33,7 +33,7 @@ public class Signal2SoundInstance extends MovingSoundInstance {
             if (raw < 0.9F){
                 this.volume = 0;
             } else {
-                this.volume = MathHelper.lerp((raw - 0.9F) / 0.1F, 0F, 1F) * WayfinderComponents.WAYFINDER.get(this.player).getSIgnalscopeVol(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false));
+                this.volume = MathHelper.lerp((raw - 0.9F) / 0.1F, 0F, 1F) * WayfinderComponents.WAYFINDER.get(this.player).getSignalscopeVol(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false));
             }
         } else {
             this.setDone();

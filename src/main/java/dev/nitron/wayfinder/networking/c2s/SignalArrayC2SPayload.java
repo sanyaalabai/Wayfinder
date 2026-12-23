@@ -16,7 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import org.joml.Vector3f;
 
-public record SignalArrayC2SPayload(String name, Vector3f color, int type, BlockPos pos) implements CustomPayload {
+public record SignalArrayC2SPayload(String name, Vector3f color, int type, BlockPos pos, int frequency) implements CustomPayload {
     public static final Identifier SIGNAL_ARRAY_PAYLOAD = Identifier.of(Wayfinder.MOD_ID, "signal_array_payload");
     public static final Id<SignalArrayC2SPayload> ID = new Id<>(SIGNAL_ARRAY_PAYLOAD);
 
@@ -29,11 +29,13 @@ public record SignalArrayC2SPayload(String name, Vector3f color, int type, Block
             PacketCodec.tuple(PacketCodecs.STRING, SignalArrayC2SPayload::name,
                     PacketCodecs.VECTOR3F, SignalArrayC2SPayload::color,
                     PacketCodecs.INTEGER, SignalArrayC2SPayload::type,
-                    BlockPos.PACKET_CODEC, SignalArrayC2SPayload::pos, SignalArrayC2SPayload::new);
+                    BlockPos.PACKET_CODEC, SignalArrayC2SPayload::pos,
+                    PacketCodecs.INTEGER, SignalArrayC2SPayload::frequency,
+                    SignalArrayC2SPayload::new);
 
-    public static void send(String name, Vec3i var, BlockPos pos, int type){
+    public static void send(String name, Vec3i var, BlockPos pos, int type, int frequency) {
         Vector3f converted = new Vector3f(var.getX(), var.getY(), var.getZ());
-        ClientPlayNetworking.send(new SignalArrayC2SPayload(name, converted, type, pos));
+        ClientPlayNetworking.send(new SignalArrayC2SPayload(name, converted, type, pos, frequency));
     }
 
     public static class Receiver implements ServerPlayNetworking.PlayPayloadHandler<SignalArrayC2SPayload> {
@@ -44,7 +46,8 @@ public record SignalArrayC2SPayload(String name, Vector3f color, int type, Block
                 be.update(
                         signalArrayC2SPayload.name,
                         new Vec3i((int) signalArrayC2SPayload.color.x, (int) signalArrayC2SPayload.color.y, (int) signalArrayC2SPayload.color.z),
-                        signalArrayC2SPayload.type
+                        signalArrayC2SPayload.type,
+                        signalArrayC2SPayload.frequency
                 );
 
                 WayfinderWorldComponent comp = WayfinderComponents.WAYFINDER_W.get(context.player().getWorld());
@@ -60,7 +63,8 @@ public record SignalArrayC2SPayload(String name, Vector3f color, int type, Block
                         be.color,
                         be.type,
                         be.owner_uuid,
-                        signal.isPowered
+                        signal.isPowered,
+                        be.frequency
                 );
             }
         }

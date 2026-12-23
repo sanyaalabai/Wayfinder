@@ -25,14 +25,16 @@ public class WayfinderWorldComponent implements AutoSyncedComponent, CommonTicki
         public int type;
         public String ownerUUID;
         public boolean isPowered;
+        public int frequency;
 
-        public SignalData(BlockPos pos, String name, Vec3i color, int type, String ownerUUID, boolean isPowered){
+        public SignalData(BlockPos pos, String name, Vec3i color, int type, String ownerUUID, boolean isPowered, int frequency) {
             this.pos = pos;
             this.name = name;
             this.color = color;
             this.type = type;
             this.ownerUUID = ownerUUID;
             this.isPowered = isPowered;
+            this.frequency = frequency;
         }
     }
 
@@ -55,7 +57,7 @@ public class WayfinderWorldComponent implements AutoSyncedComponent, CommonTicki
         sync();
     }
 
-    public void updateSignal(BlockPos pos, String name, Vec3i color, int type, String ownerUuid, boolean powered) {;
+    public void updateSignal(BlockPos pos, String name, Vec3i color, int type, String ownerUuid, boolean powered, int frequency) {;
         for (SignalData s : signalPositions) {
             if (s.pos.equals(pos)) {
                 s.name = name;
@@ -63,11 +65,12 @@ public class WayfinderWorldComponent implements AutoSyncedComponent, CommonTicki
                 s.type = type;
                 s.ownerUUID = ownerUuid;
                 s.isPowered = powered;
+                s.frequency = frequency;
                 sync();
                 return;
             }
         }
-        signalPositions.add(new SignalData(pos, name, color, type, ownerUuid, powered));
+        signalPositions.add(new SignalData(pos, name, color, type, ownerUuid, powered, frequency));
         sync();
     }
 
@@ -92,7 +95,8 @@ public class WayfinderWorldComponent implements AutoSyncedComponent, CommonTicki
             int type = tag.getInt("type");
             String ownerUUID = tag.getString("ownerUUID");
             boolean powered = tag.getBoolean("powered");
-            signalPositions.add(new SignalData(pos, name, color, type, ownerUUID, powered));
+            int frequency = tag.getInt("frequency");
+            signalPositions.add(new SignalData(pos, name, color, type, ownerUUID, powered, frequency));
         }
     }
 
@@ -111,6 +115,7 @@ public class WayfinderWorldComponent implements AutoSyncedComponent, CommonTicki
             tag.putInt("type", data.type);
             tag.putString("ownerUUID", data.ownerUUID);
             tag.putBoolean("powered", data.isPowered);
+            tag.putInt("frequency", data.frequency);
             list.add(tag);
         }
         nbt.put("Signals", list);

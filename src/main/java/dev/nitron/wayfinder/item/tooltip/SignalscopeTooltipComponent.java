@@ -5,9 +5,7 @@ import dev.nitron.wayfinder.item.component.SignalscopeComponent;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public class SignalscopeTooltipComponent implements TooltipComponent {
@@ -32,7 +30,7 @@ public class SignalscopeTooltipComponent implements TooltipComponent {
 
     @Override
     public void drawItems(TextRenderer textRenderer, int x, int y, DrawContext context) {
-        ItemStack stack = component.item();
+        ItemStack stack = component.lens();
 
         drawSlot(context, x + 3, y, stack, textRenderer, -1);
     }

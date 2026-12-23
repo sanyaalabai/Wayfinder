@@ -55,7 +55,8 @@ public class SignalBeaconBlock extends Block {
                     new Vec3i(170, 91, 249),
                     4,
                     "beacon",
-                    false
+                    false,
+                    12
             ));
         }
     }
@@ -77,7 +78,8 @@ public class SignalBeaconBlock extends Block {
                     new Vec3i(170, 91, 249),
                     4,
                     "beacon",
-                    false
+                    false,
+                    12
             ));
         }
     }
@@ -108,7 +110,8 @@ public class SignalBeaconBlock extends Block {
                     new Vec3i(170, 91, 249),
                     4,
                     "beacon",
-                    false
+                    false,
+                    12
             ));
         }
     }
