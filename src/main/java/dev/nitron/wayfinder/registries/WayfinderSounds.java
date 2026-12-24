@@ -14,7 +14,7 @@ public class WayfinderSounds {
     public static final SoundEvent ALT_SIGNAL_2 = registerSound("alt_signal_2");
     public static final SoundEvent ALT_SIGNAL_3 = registerSound("alt_signal_3");
     public static final SoundEvent ALT_SIGNAL_4 = registerSound("alt_signal_4");
-    public static final SoundEvent ALT_SIGNAL_5 = registerSound("alt_signal_6");
+    public static final SoundEvent ALT_SIGNAL_5 = registerSound("alt_signal_5");
     public static final SoundEvent ALT_SIGNAL_6 = registerSound("alt_signal_6");
     public static final SoundEvent DISTRESS = registerSound("distress");
     public static final SoundEvent SIGNALSCOPE_USE = registerSound("signalscope.use");
