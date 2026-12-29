@@ -1,5 +1,6 @@
 package dev.nitron.wayfinder;
 
+import dev.nitron.wayfinder.cca.WayfinderEntityComponent;
 import dev.nitron.wayfinder.client.render.hud.SignalscopeHud;
 import dev.nitron.wayfinder.item.SignalscopeItem;
 import dev.nitron.wayfinder.item.component.SignalscopeComponent;
@@ -19,11 +20,20 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
 public class WayfinderClient implements ClientModInitializer {
+    public static boolean shouldFullDrawSignalScopeUI(PlayerEntity player) {
+        return player.getActiveItem().getItem() instanceof SignalscopeItem;
+    }
+    public static boolean shouldPartialDrawSignalScopeUI(PlayerEntity player) {
+        return player.getMainHandStack().getItem() instanceof SignalscopeItem
+                || player.getOffHandStack().getItem() instanceof SignalscopeItem;
+    }
+
     @Override
     public void onInitializeClient() {
         BlockRenderLayerMap.INSTANCE.putBlock(WayfinderBlocks.SIGNAL_ARRAY, RenderLayer.getCutout());
@@ -35,7 +45,7 @@ public class WayfinderClient implements ClientModInitializer {
             if (client.player != null) {
 
                 boolean isScoping = client.player.isUsingItem()
-                        && client.player.getActiveItem().getItem() instanceof SignalscopeItem
+                        && WayfinderEntityComponent.getSignalScopeStack(client.player).getItem() instanceof SignalscopeItem
                         && client.options.getPerspective().isFirstPerson();
 
                 ZoomHandler.shouldZoom = isScoping;

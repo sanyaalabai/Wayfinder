@@ -2,6 +2,7 @@ package dev.nitron.wayfinder.client.render.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.nitron.wayfinder.Wayfinder;
+import dev.nitron.wayfinder.WayfinderClient;
 import dev.nitron.wayfinder.cca.WayfinderWorldComponent;
 import dev.nitron.wayfinder.item.SignalscopeItem;
 import dev.nitron.wayfinder.registries.WayfinderComponents;
@@ -13,6 +14,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
@@ -23,6 +26,17 @@ import net.minecraft.util.math.Vec3i;
 import java.util.Objects;
 
 public class SignalscopeHud implements HudRenderCallback {
+    static final Identifier leftTexture1 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left1.png");
+    static final Identifier leftTexture2 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left2.png");
+    static final Identifier leftTexture3 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left3.png");
+    static final Identifier rightTexture1 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right1.png");
+    static final Identifier rightTexture2 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right2.png");
+    static final Identifier rightTexture3 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right3.png");
+
+    private static ItemStack getSignalScopeItem(PlayerEntity player) {
+        return player.getMainHandStack();
+    }
+
     @Override
     public void onHudRender(DrawContext drawContext, RenderTickCounter renderTickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -34,29 +48,34 @@ public class SignalscopeHud implements HudRenderCallback {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.disableBlend();
 
-        if (client.player == null || client.world == null) return;
-
-        if (client.options.hudHidden || !(client.player.getActiveItem().getItem() instanceof SignalscopeItem)) return;
+        if (client.player == null || client.world == null
+                || client.options.hudHidden || !WayfinderClient.shouldPartialDrawSignalScopeUI(client.player)) return;
 
         int x = drawContext.getScaledWindowWidth() / 2;
         int y = drawContext.getScaledWindowHeight() / 2;
 
-        Identifier leftTexture1 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left1.png");
-        Identifier leftTexture2 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left2.png");
-        Identifier leftTexture3 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_left3.png");
-        Identifier rightTexture1 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right1.png");
-        Identifier rightTexture2 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right2.png");
-        Identifier rightTexture3 = Identifier.of(Wayfinder.MOD_ID, "textures/gui/half_circle_right3.png");
-
         RenderSystem.enableBlend();
 
         WayfinderWorldComponent comp = WayfinderComponents.WAYFINDER_W.get(client.world);
-        var finderComp=client.player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
+        var finderComp=getSignalScopeItem(client.player).get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
         int gainDelta=(int)finderComp.gain()-35;
         boolean concave = finderComp.lens().isOf(WayfinderItems.CONCAVE_LENS);
         boolean privacy = finderComp.lens().isOf(WayfinderItems.PRIVACY_LENS);
         boolean vantage = finderComp.lens().isOf(WayfinderItems.VANTAGE_LENS);
         boolean twisted = finderComp.lens().isOf(WayfinderItems.TWISTED_LENS);
+
+        drawContext.drawText(
+                client.textRenderer, Text.translatable("text.wayfindef.hz",
+                        twisted?Text.literal("hzz").formatted(Formatting.OBFUSCATED):finderComp.frequency()),
+                drawContext.getScaledWindowWidth() / 2 - 45,
+                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+        drawContext.drawText(
+                client.textRenderer, Text.translatable("text.wayfindef.mm",finderComp.gain()),
+                drawContext.getScaledWindowWidth() / 2 + 5,
+                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+
+        if (!WayfinderClient.shouldFullDrawSignalScopeUI(client.player)) return;
+
         BlockPos lookedAtSignal = SignalscopeHelper.getLookedAtSignal(client.player, comp.getSignalPositions(), SignalscopeHelper.getMaxAngle(finderComp.gain())/3,
                 SignalscopeHelper.getMaxDistance(twisted, finderComp.gain()), privacy, vantage, twisted);
 
@@ -65,16 +84,6 @@ public class SignalscopeHud implements HudRenderCallback {
                         && !Objects.equals(signalData.ownerUUID, "beacon")))
                 .findFirst()
                 .orElse(null);
-
-        drawContext.drawText(
-                client.textRenderer, Text.translatable("text.wayfindef.hz",
-                        twisted?Text.translatable("text.wayfinder.unknown"):finderComp.frequency()),
-                drawContext.getScaledWindowWidth() / 2 - 45,
-                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
-        drawContext.drawText(
-                client.textRenderer, Text.translatable("text.wayfindef.mm",finderComp.gain()),
-                drawContext.getScaledWindowWidth() / 2 + 5,
-                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
 
         for (WayfinderWorldComponent.SignalData signals : comp.getSignalPositions()) {
             if (finderComp.frequency()!=signals.frequency

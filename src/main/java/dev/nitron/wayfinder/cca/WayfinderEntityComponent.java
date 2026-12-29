@@ -10,6 +10,7 @@ import dev.nitron.wayfinder.registries.WayfinderItems;
 import dev.nitron.wayfinder.util.SignalscopeHelper;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
@@ -71,6 +72,10 @@ public class WayfinderEntityComponent implements AutoSyncedComponent, CommonTick
         return this.factorDistress;
     }
 
+    public static ItemStack getSignalScopeStack(PlayerEntity player) {
+        return (player.getMainHandStack().isOf(WayfinderItems.SIGNALSCOPE))?player.getMainHandStack():player.getOffHandStack();
+    }
+
     @Override
     public void tick() {
         if (player.getWorld().isClient) return;
@@ -88,6 +93,19 @@ public class WayfinderEntityComponent implements AutoSyncedComponent, CommonTick
         float newFactorDisstress = 0f;
 
         if (!signals.isEmpty()) {
+            ItemStack signalscope = getSignalScopeStack(player);
+            var signalc = signalscope.get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
+            boolean privacy = false;
+            boolean vantage = false;
+            boolean twisted = false;
+            boolean concave = false;
+            if (signalc!=null) {
+                privacy = signalc.lens().isOf(WayfinderItems.PRIVACY_LENS);
+                vantage = signalc.lens().isOf(WayfinderItems.VANTAGE_LENS);
+                twisted = signalc.lens().isOf(WayfinderItems.TWISTED_LENS);
+                concave = signalc.lens().isOf(WayfinderItems.CONCAVE_LENS);
+            }
+
             for (WayfinderWorldComponent.SignalData signalData : signals){
                 BlockPos pos = signalData.pos;
                 double distance = player.getPos().distanceTo(Vec3d.ofCenter(pos));
@@ -97,24 +115,9 @@ public class WayfinderEntityComponent implements AutoSyncedComponent, CommonTick
                 boolean isBeacon = player.getWorld().getBlockState(pos).isOf(WayfinderBlocks.SIGNAL_BEACON);
                 if (signalArrayBlockEntity == null && !isBeacon) continue;
 
-                var signalscope=player.getActiveItem().get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
-
-                boolean privacy = false;
-                if (player.getActiveItem().contains(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE)&&signalscope!=null){
-                    privacy = signalscope.lens().isOf(WayfinderItems.PRIVACY_LENS);
-                }
-                boolean vantage = false;
-                if (player.getActiveItem().contains(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE)&&signalscope!=null){
-                    vantage = signalscope.lens().isOf(WayfinderItems.VANTAGE_LENS);
-                }
-                boolean twisted = false;
-                if (player.getActiveItem().contains(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE)&&signalscope!=null){
-                    twisted = signalscope.lens().isOf(WayfinderItems.TWISTED_LENS);
-                }
-
                 if (signalArrayBlockEntity != null) {
-                    if (signalscope != null
-                            && signalArrayBlockEntity.frequency != signalscope.frequency()) continue;
+                    if (signalc != null
+                            && signalArrayBlockEntity.frequency != signalc.frequency()) continue;
                     boolean powered = signalData.isPowered;
                     if (powered && !player.getUuidAsString().equals(signalArrayBlockEntity.owner_uuid)) {
                         continue;
@@ -133,17 +136,10 @@ public class WayfinderEntityComponent implements AutoSyncedComponent, CommonTick
                     type = 4;
                 }
 
-                boolean concave = false;
-                if (player.getActiveItem().contains(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE)&&signalscope!=null){
-                    concave = signalscope.lens().isOf(WayfinderItems.CONCAVE_LENS);
-                }
-                if (signalscope!=null && distance < SignalscopeHelper.getMaxDistance(twisted, signalscope.gain())) {
+                if (signalc!=null && distance < SignalscopeHelper.getMaxDistance(twisted, signalc.gain())) {
                     float factor = SignalscopeHelper.getLookFactor(
-                            player,
-                            pos,
-                            SignalscopeHelper.getMaxAngle(signalscope.gain())/2,
-                            1.0F
-                    );
+                            player, pos, (int)(SignalscopeHelper.getMaxAngle(signalc.gain())*1.25),
+                            1.0F);
                     switch (type) {
                         case 0 -> newFactorDefault = Math.max(newFactorDefault, factor);
                         case 1 -> newFactor1 = Math.max(newFactor1, factor);
@@ -176,7 +172,7 @@ public class WayfinderEntityComponent implements AutoSyncedComponent, CommonTick
             Wayfinder.grantAdvancement(this.player, Identifier.of(Wayfinder.MOD_ID, "let_the_choir_sing"), "incode");
         }
 
-        if (player.getActiveItem().getItem() instanceof SignalscopeItem){
+        if (player.isUsingItem() && getSignalScopeStack(player).getItem() instanceof SignalscopeItem){
             this.prevSignalscopeVolume = this.signalscopeVolume;
             this.signalscopeVolume += 0.3F;
             if (this.signalscopeVolume > 1){

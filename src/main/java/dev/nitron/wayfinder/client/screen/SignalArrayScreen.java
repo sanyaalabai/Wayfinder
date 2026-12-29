@@ -28,11 +28,15 @@ public class SignalArrayScreen extends Screen {
 
     public SignalArrayScreen(SignalArrayBlockEntity entity) {
         this(Text.translatable("block.wayfinder.signal_array"), entity);
+        if (blockEntity.frequency<3) blockEntity.frequency=3;
+        if (blockEntity.frequency>12) blockEntity.frequency=12;
     }
 
     public SignalArrayScreen(Text title, SignalArrayBlockEntity entity) {
         super(title);
         this.blockEntity = entity;
+        if (blockEntity.frequency<3) blockEntity.frequency=3;
+        if (blockEntity.frequency>12) blockEntity.frequency=12;
     }
 
     @Override
@@ -67,10 +71,14 @@ public class SignalArrayScreen extends Screen {
 
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, (button) -> this.finishEditing()).dimensions(x - 50, y + 40, 100, 20).build());
 
-        this.cycleMusicStateBtn = TransparentButtonWidget.transparentBuilder(ScreenTexts.SPACE, (button) -> this.cycleType()).dimensions(x - 65, y - 14, 43, 20).build();
+        this.cycleMusicStateBtn = TransparentButtonWidget.transparentBuilder(ScreenTexts.SPACE, (button) -> {
+            if (Screen.hasControlDown()) cycleBackType(); else cycleType();
+        }).dimensions(x - 65, y - 14, 43, 20).build();
         this.addDrawableChild(cycleMusicStateBtn);
 
-        this.cycleFreqStateBtn = TransparentButtonWidget.transparentBuilder(ScreenTexts.SPACE, (button) -> this.cycleFreq()).dimensions(x - 65, y + 4, 43, 20).build();
+        this.cycleFreqStateBtn = TransparentButtonWidget.transparentBuilder(ScreenTexts.SPACE, (button) -> {
+            if (Screen.hasControlDown()) cycleBackFreq(); else cycleFreq();
+        }).dimensions(x - 65, y + 4, 43, 20).build();
         this.addDrawableChild(cycleFreqStateBtn);
 
         typeField = new TextWidget(x - 65, y - 14, 20, 20, Text.literal(String.valueOf(blockEntity.type)).withColor(0xf4e063), client.textRenderer);
@@ -117,12 +125,29 @@ public class SignalArrayScreen extends Screen {
         }
         this.freqField.setMessage(Text.literal(String.valueOf(value)).withColor(0xf4e063));
     }
+    private void cycleBackFreq() {
+        int value = Integer.parseInt(this.freqField.getMessage().getString());
+        value--;
+        if (value < 3){
+            value = 12;
+        }
+        this.freqField.setMessage(Text.literal(String.valueOf(value)).withColor(0xf4e063));
+    }
 
     private void cycleType() {
         int value = Integer.parseInt(this.typeField.getMessage().getString());
         value++;
         if (value > 6){
             value = 0;
+        }
+        this.typeField.setMessage(Text.literal(String.valueOf(value)).withColor(0xf4e063));
+    }
+
+    private void cycleBackType() {
+        int value = Integer.parseInt(this.typeField.getMessage().getString());
+        value--;
+        if (value < 0){
+            value = 6;
         }
         this.typeField.setMessage(Text.literal(String.valueOf(value)).withColor(0xf4e063));
     }

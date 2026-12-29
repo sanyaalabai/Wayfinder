@@ -77,19 +77,23 @@ public class SignalscopeItem extends Item implements ColorableItem {
         return false;
     }
 
+    @Override
     public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 1200;
     }
 
+    @Override
     public UseAction getUseAction(ItemStack stack) {
         return UseAction.SPYGLASS;
     }
 
+    @Override
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         this.playStopUsingSound(user);
         return stack;
     }
 
+    @Override
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
         this.playStopUsingSound(user);
     }

@@ -1,9 +1,11 @@
 package dev.nitron.wayfinder;
 
+import dev.nitron.wayfinder.cca.WayfinderEntityComponent;
 import dev.nitron.wayfinder.item.component.SignalscopeComponent;
 import dev.nitron.wayfinder.item.tooltip.SignalscopeTooltipComponent;
 import dev.nitron.wayfinder.item.tooltip.SignalscopeTooltipData;
 import dev.nitron.wayfinder.networking.c2s.SignalArrayC2SPayload;
+import dev.nitron.wayfinder.networking.c2s.SignalScopeSyncC2SPayload;
 import dev.nitron.wayfinder.registries.WayfinderBlocks;
 import dev.nitron.wayfinder.registries.WayfinderDataComponents;
 import dev.nitron.wayfinder.registries.WayfinderItems;
@@ -17,6 +19,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -26,7 +29,6 @@ import org.slf4j.LoggerFactory;
 
 public class Wayfinder implements ModInitializer {
 	public static final String MOD_ID = "wayfinder";
-
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	@Override
@@ -40,6 +42,22 @@ public class Wayfinder implements ModInitializer {
 
 		PayloadTypeRegistry.playC2S().register(SignalArrayC2SPayload.ID, SignalArrayC2SPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SignalArrayC2SPayload.ID, new SignalArrayC2SPayload.Receiver());
+		PayloadTypeRegistry.playC2S().register(SignalScopeSyncC2SPayload.ID, SignalScopeSyncC2SPayload.CODEC);
+
+		ServerPlayNetworking.registerGlobalReceiver(SignalScopeSyncC2SPayload.ID, (payload, context) -> {
+			context.server().execute(() -> {
+				var player = context.player();
+				ItemStack stack = WayfinderEntityComponent.getSignalScopeStack(player);
+				if (!stack.isOf(WayfinderItems.SIGNALSCOPE)) return;
+
+				var comp = stack.get(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE);
+				if (comp == null) return;
+				SignalscopeComponent newComp =
+						new SignalscopeComponent(comp.lens(), Math.clamp(payload.gain(), 30, 40), Math.clamp(payload.frequency(), 3, 12));
+
+				if (!newComp.equals(comp)) stack.set(WayfinderDataComponents.SIGNALSCOPE_COMPONENT_COMPONENT_TYPE, newComp);
+			});
+		});
 
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
 			entries.addBefore(Items.MAP, WayfinderItems.PRIVACY_LENS);
