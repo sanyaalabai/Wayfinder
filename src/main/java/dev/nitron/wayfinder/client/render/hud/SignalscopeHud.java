@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.nitron.wayfinder.Wayfinder;
 import dev.nitron.wayfinder.WayfinderClient;
 import dev.nitron.wayfinder.cca.WayfinderWorldComponent;
+import dev.nitron.wayfinder.client.render.ShaderController;
 import dev.nitron.wayfinder.item.SignalscopeItem;
 import dev.nitron.wayfinder.registries.WayfinderComponents;
 import dev.nitron.wayfinder.registries.WayfinderDataComponents;
@@ -37,6 +38,10 @@ public class SignalscopeHud implements HudRenderCallback {
         return player.getMainHandStack();
     }
 
+    static boolean shaderEnabled=false;
+    static float gainTransitionValue=100;
+    static float nextGainTransitionValue=100;
+
     @Override
     public void onHudRender(DrawContext drawContext, RenderTickCounter renderTickCounter) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -50,6 +55,12 @@ public class SignalscopeHud implements HudRenderCallback {
 
         if (client.player == null || client.world == null
                 || client.options.hudHidden || !WayfinderClient.shouldPartialDrawSignalScopeUI(client.player)) return;
+
+        boolean full=WayfinderClient.shouldFullDrawSignalScopeUI(client.player);
+        if (shaderEnabled && (!WayfinderClient.CONFIG.useVeilShaders || !full)) {
+            ShaderController.disable(ShaderController.LENS_SHADER);
+            shaderEnabled=false;
+        }
 
         int x = drawContext.getScaledWindowWidth() / 2;
         int y = drawContext.getScaledWindowHeight() / 2;
@@ -68,13 +79,28 @@ public class SignalscopeHud implements HudRenderCallback {
                 client.textRenderer, Text.translatable("text.wayfindef.hz",
                         twisted?Text.literal("hzz").formatted(Formatting.OBFUSCATED):finderComp.frequency()),
                 drawContext.getScaledWindowWidth() / 2 - 45,
-                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+                drawContext.getScaledWindowHeight() - 65, twisted?0xDD22FF:-728989, true);
         drawContext.drawText(
                 client.textRenderer, Text.translatable("text.wayfindef.mm",finderComp.gain()),
                 drawContext.getScaledWindowWidth() / 2 + 5,
-                drawContext.getScaledWindowHeight() - 34, twisted?0xDD22FF:-728989, true);
+                drawContext.getScaledWindowHeight() - 65, twisted?0xDD22FF:-728989, true);
 
-        if (!WayfinderClient.shouldFullDrawSignalScopeUI(client.player)) return;
+        if (!full) return;
+
+        if (!shaderEnabled && WayfinderClient.CONFIG.useVeilShaders) {
+            shaderEnabled=true;
+            ShaderController.enable(ShaderController.LENS_SHADER);
+        }
+
+        ShaderController.setUniform(ShaderController.LENS_SHADER,"aperture",gainTransitionValue);
+
+        if (twisted) ShaderController.setUniform(ShaderController.LENS_SHADER,"lensType",1);
+        else if (privacy) ShaderController.setUniform(ShaderController.LENS_SHADER,"lensType",2);
+        else if (vantage) ShaderController.setUniform(ShaderController.LENS_SHADER,"lensType",3);
+        else ShaderController.setUniform(ShaderController.LENS_SHADER,"lensType",0);
+
+        nextGainTransitionValue=180-(gainDelta+10)*7-(concave?20:0);
+        gainTransitionValue=Wayfinder.lerp(gainTransitionValue,nextGainTransitionValue,0.1f);
 
         BlockPos lookedAtSignal = SignalscopeHelper.getLookedAtSignal(client.player, comp.getSignalPositions(), SignalscopeHelper.getMaxAngle(finderComp.gain())/3,
                 SignalscopeHelper.getMaxDistance(twisted, finderComp.gain()), privacy, vantage, twisted);

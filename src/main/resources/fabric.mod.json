@@ -11,18 +11,11 @@
 	"icon": "assets/wayfinder/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": [
-			"dev.nitron.wayfinder.Wayfinder"
-		],
-		"client": [
-			"dev.nitron.wayfinder.WayfinderClient"
-		],
-		"cardinal-components": [
-			"dev.nitron.wayfinder.registries.WayfinderComponents"
-		],
-		"fabric-datagen": [
-			"dev.nitron.wayfinder.WayfinderDataGenerator"
-		]
+		"main": ["dev.nitron.wayfinder.Wayfinder"],
+		"client": ["dev.nitron.wayfinder.WayfinderClient"],
+		"cardinal-components": ["dev.nitron.wayfinder.registries.WayfinderComponents"],
+		"fabric-datagen": ["dev.nitron.wayfinder.WayfinderDataGenerator"],
+		"modmenu": ["dev.nitron.wayfinder.config.ModMenuIntegration"]
 	},
 	"mixins": [
 		"wayfinder.mixins.json"
@@ -37,6 +30,7 @@
 		"fabricloader": ">=0.16.4",
 		"minecraft": "~1.21.1",
 		"java": ">=21",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"veil": "*"
 	}
 }

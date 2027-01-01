@@ -81,4 +81,8 @@ public class Wayfinder implements ModInitializer {
 		AdvancementEntry advancement = server.getAdvancementLoader().get(identifier);
 		serverPlayer.getAdvancementTracker().grantCriterion(advancement, criterion);
 	}
+
+	public static float lerp(float a, float b, float c) {
+		return a + (b - a) * c;
+	}
 }

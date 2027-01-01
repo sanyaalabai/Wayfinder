@@ -11,13 +11,42 @@ base {
 }
 
 repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				url = "https://maven.ryanhcode.dev/releases"
+				name = "RyanHCode Maven"
+			}
+		}
+		filter {
+			includeGroup("foundry.imguimc")
+		}
+	}
+	maven {
+		name = 'BlameJared Maven (CrT / Bookshelf)'
+		url = 'https://maven.blamejared.com'
+	}
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+	maven { url "https://maven.shedaniel.me/" }
+	maven { url "https://maven.terraformersmc.com/releases/" }
 	maven {
 		name = "Ladysnake Mods"
 		url = 'https://maven.ladysnake.org/releases'
 	}
-	maven {
-		url = "https://api.modrinth.com/maven"
-	}
+}
+
+configurations.configureEach {
+	exclude group: 'org.spongepowered', module: 'mixin'
 }
 
 fabricApi {
@@ -40,6 +69,15 @@ dependencies {
 	include(
 			modImplementation include ("maven.modrinth:midnightlib:${project.midnightlib_version}")
 	)
+
+	modApi("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+		exclude(group: "net.fabricmc.fabric-api")
+	}
+
+	modImplementation "maven.modrinth:modmenu:11.0.3"
+	modImplementation("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}") {
+		exclude group: "maven.modrinth"
+	}
 }
 
 processResources {
